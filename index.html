@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Accelerator Hackathon — March 7, 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent1: #00ffaa;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,170,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .event-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .event-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent1);
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 88px);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    color: var(--white);
+  }
+
+  h1 .highlight {
+    color: var(--accent1);
+    display: block;
+  }
+
+  h1 .dim {
+    color: var(--muted);
+    font-size: 0.6em;
+    display: block;
+    letter-spacing: 0.05em;
+  }
+
+  .date-badge {
+    background: var(--accent2);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    text-align: center;
+    padding: 16px 20px;
+    min-width: 120px;
+    flex-shrink: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  }
+
+  .date-badge .month {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .date-badge .day {
+    font-size: 48px;
+    line-height: 1;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  .date-badge .year {
+    font-size: 11px;
+    opacity: 0.7;
+    letter-spacing: 0.1em;
+  }
+
+  /* Tagline */
+  .tagline {
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 520px;
+    margin-bottom: 40px;
+  }
+
+  .tagline strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Info Strip */
+  .info-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .info-item {
+    background: var(--surface);
+    padding: 20px 24px;
+  }
+
+  .info-item .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 6px;
+  }
+
+  .info-item .value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1.4;
+  }
+
+  .info-item .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* Two column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card.green::before { background: var(--accent1); }
+  .card.orange::before { background: var(--accent2); }
+  .card.purple::before { background: var(--accent3); }
+
+  .card h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* Hardware chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .chip.highlight {
+    border-color: var(--accent1);
+    color: var(--accent1);
+  }
+
+  /* Schedule */
+  .schedule {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .schedule-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .schedule-header span {
+    color: var(--accent2);
+    font-size: 9px;
+  }
+
+  .schedule-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .schedule-row:last-child { border-bottom: none; }
+
+  .schedule-row .time {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent1);
+    padding: 14px 24px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+  }
+
+  .schedule-row .desc {
+    font-size: 13px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    color: var(--text);
+  }
+
+  .schedule-row .desc .opt {
+    margin-left: 8px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+  }
+
+  .schedule-row.highlight-row .time { color: var(--accent2); }
+  .schedule-row.highlight-row .desc { color: var(--white); font-weight: 500; }
+
+  /* Notes */
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .note {
+    padding: 16px;
+    background: rgba(0,255,170,0.04);
+    border: 1px solid rgba(0,255,170,0.12);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .note strong {
+    display: block;
+    color: var(--accent1);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+  }
+
+  .contact {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .contact strong {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+
+  .contact a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .capacity-badge {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .capacity-badge .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .capacity-badge .num span {
+    color: var(--accent2);
+  }
+
+  .capacity-badge .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  @media print {
+    body { background: white; }
+    body::before { display: none; }
+    .page { padding: 24px; }
+    h1 { color: #111; }
+    h1 .dim { color: #888; }
+    .card, .schedule, .info-strip, .info-item { background: #f8f8f8; }
+    --bg: white;
+    --surface: #f5f5f5;
+    --border: #e0e0e0;
+    --text: #222;
+    --muted: #666;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="event-label">Oakland · Free Event · Intimate Cohort</div>
+      <h1>
+        AI ACCEL<span class="highlight">ERATOR</span>
+        <span class="dim">HACKATHON</span>
+      </h1>
+    </div>
+    <div class="date-badge">
+      <div class="month">March</div>
+      <div class="day">07</div>
+      <div class="year">2026 · SAT</div>
+    </div>
+  </div>
+
+  <!-- Tagline -->
+  <p class="tagline">
+    A <strong>free-form, collaborative hackathon</strong> for engineers and tinkerers to explore the frontier of AI acceleration hardware — CUDA, NPUs, TPUs, FPGAs and beyond. Form a group. Build something. Share what you learned.
+  </p>
+
+  <!-- Info Strip -->
+  <div class="info-strip">
+    <div class="info-item">
+      <div class="label">Location</div>
+      <div class="value">Circuit Launch</div>
+      <div class="sub">8000 Edgewater Dr #200, Oakland CA 94621</div>
+    </div>
+    <div class="info-item">
+      <div class="label">Time</div>
+      <div class="value">9:00 AM – 7:00 PM</div>
+      <div class="sub">Optional hacking until 9 PM</div>
+    </div>
+    <div class="info-item">
+      <div class="label">Admission</div>
+      <div class="value">Free</div>
+      <div class="sub">Lunch, snacks & refreshments provided</div>
+    </div>
+  </div>
+
+  <!-- Two columns -->
+  <div class="two-col">
+    <div class="card green">
+      <h2>Hardware Provided</h2>
+      <div class="chips">
+        <span class="chip highlight">Raspberry Pi 5</span>
+        <span class="chip highlight">Jetson Nano Orin</span>
+        <span class="chip highlight">Hailo-8 / 8L</span>
+        <span class="chip highlight">Hailo-10</span>
+        <span class="chip highlight">Google Coral TPU</span>
+        <span class="chip highlight">Litefury FPGA</span>
+        <span class="chip highlight">LLM8850 AI Accel</span>
+        <span class="chip">Displays · PSUs · MicroSD</span>
+        <span class="chip">Peripherals incl.</span>
+      </div>
+    </div>
+    <div class="card orange">
+      <h2>What to Bring</h2>
+      <div style="font-size:14px; line-height:1.7; color:var(--muted);">
+        <p style="color:var(--text); margin-bottom:10px;">Hardware availability is limited — bring your own if you have it!</p>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:6px;">
+          <li>💻 &nbsp;Your laptop</li>
+          <li>🔌 &nbsp;Your own SBCs / dev boards</li>
+          <li>🧠 &nbsp;Project ideas or curiosity</li>
+          <li>🎤 &nbsp;A 15–20 min demo for the end</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule -->
+  <div class="schedule">
+    <div class="schedule-header">
+      Day Schedule <span>Saturday March 7, 2026</span>
+    </div>
+    <div class="schedule-row">
+      <div class="time">9:00 AM</div>
+      <div class="desc">Meet & Greet · Breakfast</div>
+    </div>
+    <div class="schedule-row">
+      <div class="time">9:30 AM</div>
+      <div class="desc">Opening · Intros · Form Teams</div>
+    </div>
+    <div class="schedule-row highlight-row">
+      <div class="time">10:00 AM</div>
+      <div class="desc">🚀 Hacking Begins</div>
+    </div>
+    <div class="schedule-row">
+      <div class="time">12–1 PM</div>
+      <div class="desc">Lunch Break</div>
+    </div>
+    <div class="schedule-row">
+      <div class="time">1:00 PM</div>
+      <div class="desc">Hacking Continues</div>
+    </div>
+    <div class="schedule-row highlight-row">
+      <div class="time">6:00 PM</div>
+      <div class="desc">🎤 Demo & Presentations (15–20 min each)</div>
+    </div>
+    <div class="schedule-row">
+      <div class="time">7:00 PM</div>
+      <div class="desc">Wrap-up <span class="opt">optional</span></div>
+    </div>
+    <div class="schedule-row">
+      <div class="time">7–9 PM</div>
+      <div class="desc">Continue hacking · Networking <span class="opt">optional</span></div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="notes">
+    <div class="note">
+      <strong>Capacity</strong>
+      Limited to ~10 participants for this initial event to keep it intimate and high-signal. Future events may expand.
+    </div>
+    <div class="note">
+      <strong>Format</strong>
+      Free-form. No fixed theme beyond AI accelerators. Work solo or in groups. Share knowledge across teams.
+    </div>
+    <div class="note">
+      <strong>Demos</strong>
+      All participants are encouraged to present a 15–20 minute demo at the end. Show your hack, your learnings, or both.
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="contact">
+      <strong>Questions / Can't Find Entrance?</strong>
+      Call or message Mehrdad<br>
+      <a href="tel:+14155707571">+1 (415) 570-7571</a>
+    </div>
+    <div class="capacity-badge">
+      <div class="num">~<span>10</span></div>
+      <div class="label">Max Participants</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
